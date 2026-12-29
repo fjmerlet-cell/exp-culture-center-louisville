@@ -149,7 +149,7 @@ table tr.row{display:table-row}table tr.row>td{display:table-cell}@media (max-wi
     <!-- RESOURCES -->
     <section class="page" id="p-resources">
       <div class="top"><div><h1>Resources</h1><p id="rs-count"></p></div><button class="btn p" id="rs-new">+ Add link</button></div>
-      <div class="tools"><input id="rs-q" placeholder="Search"><div class="seg" id="rs-seg"><button aria-pressed="true" data-f="">All</button><button data-f="Forms">Forms</button><button data-f="Spanish">Español</button><button data-f="Training">Training</button><button data-f="Toolkits">Toolkits</button><button data-f="Office">Office</button><button data-f="Partners">Partners</button><button data-f="Community">Community</button></div></div>
+      <div class="tools"><input id="rs-q" placeholder="Search"><div class="seg" id="rs-seg"><button aria-pressed="true" data-f="">All</button><button data-f="Forms">Forms</button><button data-f="Transaction">Transaction</button><button data-f="Spanish">Español</button><button data-f="Training">Training</button><button data-f="Toolkits">Toolkits</button><button data-f="Office">Office</button><button data-f="Partners">Partners</button><button data-f="Community">Community</button></div></div>
       <div class="card tbl"><table><thead><tr><th>Title</th><th>Category</th><th>Type</th><th>Pinned</th><th></th></tr></thead><tbody id="rs-list"></tbody></table></div>
     </section>
 
@@ -464,7 +464,7 @@ function renderResources(){
 }
 $('#rs-q').addEventListener('input',renderResources);
 $$('#rs-seg button').forEach(b=>b.onclick=()=>{ $$('#rs-seg button').forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true'); rsF=b.dataset.f; renderResources(); });
-function resForm(r){ const v=k=>esc(r&&r[k]||''); const cats=['Forms','Spanish','Training','Toolkits','Office','Partners','Community'];
+function resForm(r){ const v=k=>esc(r&&r[k]||''); const cats=['Forms','Transaction','Spanish','Training','Toolkits','Office','Partners','Community'];
   modal(`<h2>${r?'Edit resource':'Add link'}</h2>
     <div class="field"><label>Title</label><input id="f-title" value="${v('title')}"></div>
     <div class="field"><label>Spanish title (optional)</label><input id="f-title-es" value="${v('title_es')}"></div>
