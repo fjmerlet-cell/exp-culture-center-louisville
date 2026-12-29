@@ -950,11 +950,11 @@ document.addEventListener('click', e=>{
   const rm=$('#mb-rm'); if(rm) rm.onclick=async()=>{ if(!confirm((state.lang==='es'?'¿Quitar acceso a ':'Remove access for ')+m.name+'?')) return; await q(sb.from('members').update({active:false}).eq('id',m.id),'rm'); closeSheet(); await loadAll(); renderAll(); };
 });
 
-const RS_CATS=['Forms','Spanish','Training','Toolkits','Office','Partners','Community'];
-const RS_CAT_EN={Spanish:'Español'};
+const RS_CATS=['Forms','Transaction','Spanish','Training','Toolkits','Office','Partners','Community'];
+const RS_CAT_EN={Spanish:'Español',Transaction:'Transaction Forms'};
 const rsCatLabel=c=>(state.lang==='es'?(RS_CAT_ES[c]||c):(RS_CAT_EN[c]||c));
-const RS_CAT_ES={Forms:'Formularios',Spanish:'Español',Training:'Capacitación',Toolkits:'Kits',Office:'Oficina',Partners:'Aliados',Community:'Comunidad'};
-const RS_ICON={Forms:['📄','b'],Spanish:['📑','v'],Training:['🎓','v'],Toolkits:['🧰','a'],Office:['🏢','g'],Partners:['🤝','c'],Community:['★','c']};
+const RS_CAT_ES={Forms:'Formularios',Spanish:'Español',Transaction:'Formularios de transacción',Training:'Capacitación',Toolkits:'Kits',Office:'Oficina',Partners:'Aliados',Community:'Comunidad'};
+const RS_ICON={Forms:['📄','b'],Spanish:['📑','v'],Transaction:['🗂','a'],Training:['🎓','v'],Toolkits:['🧰','a'],Office:['🏢','g'],Partners:['🤝','c'],Community:['★','c']};
 let rsCat='all';
 function renderResources(){
   const qv=($('#rs-q').value||'').toLowerCase();
@@ -1125,7 +1125,7 @@ showAuth();
 window.addEventListener('hashchange',()=>{ const h=location.hash.replace('#',''); if(db.me && ['home','events','spaces','chat','resources','directory','more'].includes(h)) show(h); });
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 if (!standalone && /iphone|ipad/i.test(navigator.userAgent)) $('#install-tip').style.display='block';
-const APP_BUILD = 'v30';
+const APP_BUILD = 'v31';
 if ('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 // When the app comes back to the foreground, check for a newer build and reload once so updates land without a force-quit.
 (function(){ let checking=false, last=0;
