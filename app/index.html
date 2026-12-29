@@ -96,6 +96,11 @@ input,select,textarea{font:inherit}
 .welcome img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.7)}
 .welcome::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,18,32,.35),rgba(11,18,32,.96) 75%)}
 .welcome .wtx{z-index:2}
+/* New Year card: shows the full poster above the text, then switches itself off (see #h-welcome script) */
+.welcome.ny img{position:static;display:block;height:auto;aspect-ratio:3/2;filter:none}
+.welcome.ny{background:#101D30}
+.welcome.ny::after,.welcome.ny .orbs{display:none}
+.welcome.ny .wtx{padding-top:14px}
 .welcome .wtx{position:relative;padding:72px 16px 16px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .welcome b{display:block;font-family:var(--display);font-size:20px;margin-top:6px;letter-spacing:-.02em}
 .welcome small{display:block;color:#C9D2E0;font-size:13px;margin-top:4px}
@@ -240,6 +245,8 @@ input,select,textarea{font:inherit}
     <div class="orbs" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
     <div class="wtx"><span class="eyebrow" style="color:#C9D2E0" data-i18n="home.weyebrow">eXp Culture Center Louisville</span><b><span data-i18n="home.wtitle">Built by agents, for agents.</span><br><span class="grad" data-i18n="home.wtitle2">In Louisville.</span></b><small data-i18n="home.wsub">Book a room, RSVP to a training, message a colleague, see who just capped.</small></div>
   </div>
+  <script>/* New Year photo: on now, returns to the regular photo by itself on Jan 16, 2027 */
+  if(new Date()<new Date(2027,0,16)){const w=document.getElementById('h-welcome'),i=w.querySelector('img');w.classList.add('ny');i.src='img/new-year-2027.jpg';i.alt='Happy New Year 2027 from eXp Realty, Louisville\u2019s Culture Center'}</script>
   <div class="sec-h" style="margin-top:22px" id="h-ann-h"><h2 data-i18n="home.ann">Announcements</h2><span id="h-ann-n" style="font-size:12px;color:var(--muted)"></span></div>
   <div id="h-ann"></div>
   <div id="h-onb"></div>
