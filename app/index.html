@@ -950,14 +950,16 @@ document.addEventListener('click', e=>{
   const rm=$('#mb-rm'); if(rm) rm.onclick=async()=>{ if(!confirm((state.lang==='es'?'¿Quitar acceso a ':'Remove access for ')+m.name+'?')) return; await q(sb.from('members').update({active:false}).eq('id',m.id),'rm'); closeSheet(); await loadAll(); renderAll(); };
 });
 
-const RS_CATS=['Forms','Training','Toolkits','Office','Partners','Community'];
-const RS_CAT_ES={Forms:'Formularios',Training:'Capacitación',Toolkits:'Kits',Office:'Oficina',Partners:'Aliados',Community:'Comunidad'};
-const RS_ICON={Forms:['📄','b'],Training:['🎓','v'],Toolkits:['🧰','a'],Office:['🏢','g'],Partners:['🤝','c'],Community:['★','c']};
+const RS_CATS=['Forms','Spanish','Training','Toolkits','Office','Partners','Community'];
+const RS_CAT_EN={Spanish:'Español'};
+const rsCatLabel=c=>(state.lang==='es'?(RS_CAT_ES[c]||c):(RS_CAT_EN[c]||c));
+const RS_CAT_ES={Forms:'Formularios',Spanish:'Español',Training:'Capacitación',Toolkits:'Kits',Office:'Oficina',Partners:'Aliados',Community:'Comunidad'};
+const RS_ICON={Forms:['📄','b'],Spanish:['📑','v'],Training:['🎓','v'],Toolkits:['🧰','a'],Office:['🏢','g'],Partners:['🤝','c'],Community:['★','c']};
 let rsCat='all';
 function renderResources(){
   const qv=($('#rs-q').value||'').toLowerCase();
   $('#rs-new').hidden=!isAdmin();
-  $('#rs-cats').innerHTML=[['all',state.lang==='es'?'Todo':'All'],...RS_CATS.map(c=>[c,state.lang==='es'?RS_CAT_ES[c]:c])].map(([k,l])=>`<button data-cat="${k}" aria-pressed="${rsCat===k}">${l}</button>`).join('');
+  $('#rs-cats').innerHTML=[['all',state.lang==='es'?'Todo':'All'],...RS_CATS.map(c=>[c,rsCatLabel(c)])].map(([k,l])=>`<button data-cat="${k}" aria-pressed="${rsCat===k}">${l}</button>`).join('');
   $$('#rs-cats button').forEach(b=>b.onclick=()=>{ rsCat=b.dataset.cat; renderResources(); });
   const list=db.resources.filter(r=>rsCat==='all'||r.category===rsCat).filter(r=>!qv||[r.title,r.title_es,r.description,r.description_es,r.category].join(' ').toLowerCase().includes(qv));
   $('#rs-list').innerHTML=list.map(r=>{ const [sym,ic]=RS_ICON[r.category]||['📄','b']; return `<button class="rcard" data-res="${r.id}"><div class="ic ${ic}" style="background:var(--surface2)">${sym}</div><div class="tx"><b>${r.pinned?'📌 ':''}${esc(L(r,'title'))}</b><small>${esc(L(r,'description')||'')}${r.kind==='file'?' · '+esc(r.file_name||'file'):''}</small></div><span class="r">${r.kind==='file'?'⬇':'↗'}</span></button>`; }).join('') || `<div class="empty">${state.lang==='es'?'Nada por aquí todavía.':'Nothing here yet.'}</div>`;
@@ -973,7 +975,7 @@ async function openResource(r){
 document.addEventListener('click', e=>{
   const b=e.target.closest('[data-res]'); if(!b) return; const r=db.resources.find(x=>x.id===b.dataset.res); if(!r) return;
   if (!isAdmin()){ openResource(r); return; }
-  openSheet(`<span class="eyebrow">${esc(state.lang==='es'?RS_CAT_ES[r.category]:r.category)}</span><h2 style="margin-top:8px">${esc(L(r,'title'))}</h2><p class="body">${esc(L(r,'description')||'')}</p>
+  openSheet(`<span class="eyebrow">${esc(rsCatLabel(r.category))}</span><h2 style="margin-top:8px">${esc(L(r,'title'))}</h2><p class="body">${esc(L(r,'description')||'')}</p>
     <div class="actions"><button class="btn btn-primary" id="rs-open">${r.kind==='file'?(state.lang==='es'?'Abrir archivo':'Open file'):(state.lang==='es'?'Abrir enlace':'Open link')}</button><button class="btn btn-ghost" id="rs-pin">${r.pinned?(state.lang==='es'?'Quitar del inicio':'Unpin'):(state.lang==='es'?'Fijar arriba':'Pin to top')}</button></div>
     <p class="note" style="text-align:center;margin-top:16px"><button id="rs-edit" style="color:var(--blue);font-weight:600">${state.lang==='es'?'Editar':'Edit'}</button> · <button id="rs-del" style="color:var(--red);font-weight:600">${state.lang==='es'?'Eliminar':'Delete'}</button></p>`);
   $('#rs-open').onclick=()=>openResource(r);
@@ -986,7 +988,7 @@ function resourceForm(r){
   openSheet(`<h2>${r?(es?'Editar recurso':'Edit resource'):(es?'Nuevo recurso':'New resource')}</h2>
     <div class="field"><label>${es?'Título':'Title'}</label><input id="r-title" value="${r?esc(r.title):''}"></div>
     <div class="field"><label>${es?'Título en español (opcional)':'Spanish title (optional)'}</label><input id="r-title-es" value="${r&&r.title_es?esc(r.title_es):''}"></div>
-    <div class="row"><div class="field"><label>${es?'Categoría':'Category'}</label><select id="r-cat">${RS_CATS.map(c=>`<option value="${c}" ${r&&r.category===c?'selected':''}>${es?RS_CAT_ES[c]:c}</option>`).join('')}</select></div><div class="field"><label>${es?'Idioma':'Language'}</label><select id="r-lang"><option ${r&&r.lang==='EN'?'selected':''}>EN</option><option ${r&&r.lang==='ES'?'selected':''}>ES</option><option ${r&&r.lang==='EN/ES'?'selected':''}>EN/ES</option></select></div></div>
+    <div class="row"><div class="field"><label>${es?'Categoría':'Category'}</label><select id="r-cat">${RS_CATS.map(c=>`<option value="${c}" ${r&&r.category===c?'selected':''}>${rsCatLabel(c)}</option>`).join('')}</select></div><div class="field"><label>${es?'Idioma':'Language'}</label><select id="r-lang"><option ${r&&r.lang==='EN'?'selected':''}>EN</option><option ${r&&r.lang==='ES'?'selected':''}>ES</option><option ${r&&r.lang==='EN/ES'?'selected':''}>EN/ES</option></select></div></div>
     <div class="field"><label>${es?'Descripción':'Description'}</label><input id="r-desc" value="${r&&r.description?esc(r.description):''}"></div>
     <div class="field"><label>${es?'Tipo':'Type'}</label><select id="r-kind"><option value="link" ${!r||r.kind==='link'?'selected':''}>${es?'Enlace':'Link'}</option><option value="file" ${r&&r.kind==='file'?'selected':''}>${es?'Archivo (PDF, imagen, doc)':'File (PDF, image, doc)'}</option></select></div>
     <div class="field" id="r-url-wrap"><label>URL</label><input id="r-url" placeholder="https://" value="${r&&r.url?esc(r.url):''}"></div>
@@ -1123,7 +1125,7 @@ showAuth();
 window.addEventListener('hashchange',()=>{ const h=location.hash.replace('#',''); if(db.me && ['home','events','spaces','chat','resources','directory','more'].includes(h)) show(h); });
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 if (!standalone && /iphone|ipad/i.test(navigator.userAgent)) $('#install-tip').style.display='block';
-const APP_BUILD = 'v28';
+const APP_BUILD = 'v30';
 if ('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 // When the app comes back to the foreground, check for a newer build and reload once so updates land without a force-quit.
 (function(){ let checking=false, last=0;
