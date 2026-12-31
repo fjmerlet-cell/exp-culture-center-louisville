@@ -260,6 +260,7 @@ input,select,textarea{font:inherit}
     <button class="stat" data-go="chat"><b id="h-unread">15</b><span data-i18n="home.unread">unread messages</span></button>
   </div>
   <div class="sec"><div class="sec-h"><h2 data-i18n="home.rooms">Rooms today</h2><button class="lnk" data-go="spaces" data-i18n="home.book">Book</button></div><div id="h-rooms"></div></div>
+  <div id="h-newmem"></div>
   <div class="sec"><div class="sec-h"><h2 data-i18n="home.spot">Member spotlight</h2></div><div id="h-spot"></div></div>
   <div class="sec"><div class="sec-h"><h2 data-i18n="home.quick">Quick actions</h2></div>
     <div class="grid2">
@@ -605,22 +606,38 @@ function renderHome(){
   const openCount=store.rooms().map(normRoom).filter(r=>r.open && !store.bookings().some(b=>b.room_id===r.id && new Date(b.starts_at)<=now && new Date(b.ends_at)>now)).length;
   $('#h-open').textContent=openCount;
   $('#h-rooms').innerHTML = roomsTodayHTML();
+  renderNewMembers();
   renderMyDeals();
   renderWhatsNew();
   renderAnnouncements();
   renderOnboarding();
   activityBadge();
   $('#h-unread').textContent=store.channels().reduce((n,c)=>n+store.unread(c.id),0)+store.dms().reduce((n,d)=>n+store.unread(d.id),0);
-  const sp=store.spotlights().map(normSpot);
+  const sp=store.spotlights().map(normSpot).slice(0,6);
   $('#h-spot').innerHTML = sp.map((s,i)=> i===0
     ? `<div class="hero-card"><span class="eyebrow" style="color:#C9D2E0">${t('home.spot')}</span><b>${esc(s.who)}</b><small>${esc(L(s,'what'))}${L(s,'note')?' · '+esc(L(s,'note')):''}</small></div>`
-    : `<div class="item"><div class="ic ${['b','c','g','v'][i%4]}">★</div><div class="tx"><b>${esc(L(s,'what'))}</b><small>${esc(s.who)}${L(s,'note')?' · '+esc(L(s,'note')):''}</small></div></div>`).join('') || `<div class="card" style="color:var(--muted);font-size:14px">${state.lang==='es'?'Aquí celebramos cappings, ICON, primeros cierres y agentes nuevos.':'This is where cappings, ICON, first closings, and new agents get celebrated.'}${isAdmin()?` <button data-adm="spot" style="color:var(--blue);font-weight:600">${state.lang==='es'?'Publicar un destacado →':'Post a spotlight →'}</button>`:''}</div>`;
+    : `<div class="item wrap"><div class="ic ${['b','c','g','v'][i%4]}">★</div><div class="tx"><b>${esc(s.who)}</b><small>${esc(L(s,'what'))}${L(s,'note')?' · '+esc(L(s,'note')):''}</small></div></div>`).join('') || `<div class="card" style="color:var(--muted);font-size:14px">${state.lang==='es'?'Aquí celebramos cappings, ICON, primeros cierres y agentes nuevos.':'This is where cappings, ICON, first closings, and new agents get celebrated.'}${isAdmin()?` <button data-adm="spot" style="color:var(--blue);font-weight:600">${state.lang==='es'?'Publicar un destacado →':'Post a spotlight →'}</button>`:''}</div>`;
 }
 
 let curDeal=null;
 function dealSteps(kind){ return (db.clsteps||[]).filter(s=>s.kind===kind); }
 function myDeals(){ return (db.deals||[]).filter(d=>d.member_id===(db.me&&db.me.id)); }
 function dealPct(d){ const n=dealSteps(d.kind).length||1; return Math.round(((d.done||[]).length/n)*100); }
+
+function renderNewMembers(){
+  const el=$('#h-newmem'); if(!el) return; const es=state.lang==='es';
+  const cut=Date.now()-60*864e5;
+  const fresh=(db.members||[]).filter(m=>m.created_at && Date.parse(m.created_at)>cut && m.id!==(db.me&&db.me.id))
+    .sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)).slice(0,6);
+  if(!fresh.length){ el.innerHTML=''; return; }
+  const names=fresh.map(m=>m.full_name);
+  const list = names.length===1 ? names[0]
+    : names.slice(0,-1).join(', ')+(es?' y ':' and ')+names[names.length-1];
+  el.innerHTML=`<div class="sec"><div class="sec-h"><h2>${es?'Nuevos en el Center':'New at the Center'}</h2><button data-go="directory">${es?'Directorio':'Directory'}</button></div>
+  <div class="card"><div style="display:flex;align-items:center;margin-bottom:12px">${fresh.map((m,i)=>`<div style="margin-left:${i?'-10px':'0'};border:2px solid var(--surface);border-radius:50%">${avatarHTML(m)}</div>`).join('')}</div>
+  <b style="display:block;font-weight:600;font-size:15px;line-height:1.4">${esc(list)}</b>
+  <small style="display:block;color:var(--muted);font-size:13px;margin-top:6px;line-height:1.45">${es?'Se unieron al Center hace poco. Salúdalos cuando los veas.':'Recently joined the Center. Say hi when you see them.'}</small></div></div>`;
+}
 
 function renderMyDeals(){
   const el=$('#h-deals'); if(!el) return; const es=state.lang==='es';
@@ -1227,7 +1244,7 @@ showAuth();
 window.addEventListener('hashchange',()=>{ const h=location.hash.replace('#',''); if(db.me && ['home','events','spaces','chat','resources','directory','more'].includes(h)) show(h); });
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 if (!standalone && /iphone|ipad/i.test(navigator.userAgent)) $('#install-tip').style.display='block';
-const APP_BUILD = 'v34';
+const APP_BUILD = 'v36';
 if ('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 // When the app comes back to the foreground, check for a newer build and reload once so updates land without a force-quit.
 (function(){ let checking=false, last=0;
