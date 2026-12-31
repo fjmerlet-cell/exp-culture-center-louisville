@@ -810,6 +810,7 @@ function annReaders(id){ return db.annReads.filter(r=>r.announcement_id===id); }
 function renderAnnouncements(){
   const now=new Date(); const list=db.anns.filter(a=>!a.expires_at || new Date(a.expires_at)>now);
   const unread=list.filter(a=>!annRead(a.id)).length; const es=state.lang==='es';
+  const hd=$('#h-ann-h'); if(!list.length){ if(hd) hd.hidden=true; $('#h-ann').innerHTML=''; return; } if(hd) hd.hidden=false;
   $('#h-ann-n').textContent = unread ? `${unread} ${es?'sin leer':'unread'}` : '';
   const show=list.slice(0,3);
   $('#h-ann').innerHTML = show.map(a=>`<button class="item" data-ann="${a.id}" style="${annRead(a.id)?'':'border-color:rgba(60,135,247,.6)'}"><div class="ic v">${a.pinned?'📌':'📣'}</div><div class="tx"><b>${annRead(a.id)?'':'<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-right:6px;vertical-align:middle"></span>'}${esc(L(a,'title'))}</b><small>${fmtDay(a.created_at)}${isAdmin()?` · ${es?'leído por':'read by'} ${annReaders(a.id).length}/${store.members().length}`:''}</small></div><span class="r">›</span></button>`).join('')
@@ -1244,7 +1245,7 @@ showAuth();
 window.addEventListener('hashchange',()=>{ const h=location.hash.replace('#',''); if(db.me && ['home','events','spaces','chat','resources','directory','more'].includes(h)) show(h); });
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 if (!standalone && /iphone|ipad/i.test(navigator.userAgent)) $('#install-tip').style.display='block';
-const APP_BUILD = 'v36';
+const APP_BUILD = 'v37';
 if ('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 // When the app comes back to the foreground, check for a newer build and reload once so updates land without a force-quit.
 (function(){ let checking=false, last=0;
